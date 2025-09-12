@@ -15,35 +15,40 @@ export const fireball: Ability = {
     }
 
     try {
-      const newFen = removePieceFromFen(
-        game.fen as unknown as string,
-        context.targetSquare as Square
-      );
+      const newFen = removePieceFromFen(game, context.targetSquare as Square);
 
       return {
         fen: newFen,
       } as unknown as Partial<Game>;
     } catch (error) {
       console.error("Error applying Fireball:", error);
-      throw new Error("Failed to apply Fireball ability.");
+      throw new Error((error as Error).message);
     }
   },
 };
 
 // Hilfsfunktion zum Entfernen einer Figur aus FEN
-function removePieceFromFen(fen: string, square: Square): string {
-  const chess = new Chess(fen);
+function removePieceFromFen(game: Game, square: Square): string {
+  const chess = new Chess(game.fen as unknown as string);
   const board = chess.board();
 
   // Konvertiere Schachnotation zu Array-Indizes
   const file = square.charCodeAt(0) - 97; // a=0, b=1, ..., h=7
   const rank = 8 - parseInt(square[1]); // 1=7, 2=6, ..., 8=0
 
+  if (board[rank][file]?.color === (game.turn as unknown as Color)) {
+    throw new Error("Can not do Fireball on own Pieces");
+  }
+
+  if (board[rank][file]?.type === "k") {
+    throw new Error("Can not do Fireball on a king");
+  }
+
   // Entferne Figur vom Brett
   board[rank][file] = null;
 
   // Erstelle neues FEN
-  return boardToFullFen(board, fen);
+  return boardToFullFen(board, game.fen as unknown as string);
 }
 
 function boardToFullFen(

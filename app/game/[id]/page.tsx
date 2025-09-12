@@ -10,6 +10,7 @@ import React, { useState } from "react";
 import { abilities } from "@/lib/abilities";
 import AbilityCard from "@/components/AbilityCard";
 import { IconType } from "@/components/icons";
+import Link from "next/link";
 
 export default function GamePage({
   params,
@@ -37,7 +38,15 @@ export default function GamePage({
 
   if (!game || !user) {
     return (
-      <div className="flex items-center justify-center h-screen">Laden...</div>
+      <div className="flex items-center justify-center h-screen">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-10 h-10 rounded-full border-4 border-indigo-200 animate-spin"></div>
+          <p className="text-sm text-slate-600">Lade Spiel…</p>
+          <Link href="/" className="text-xs text-slate-500 underline">
+            Zur Startseite
+          </Link>
+        </div>
+      </div>
     );
   }
 
@@ -119,10 +128,10 @@ export default function GamePage({
   }
 
   return (
-    <div className="container mx-auto p-4 flex flex-col items-center justify-center gap-6">
-      <div className="flex flex-col lg:flex-row items-center justify-center gap-6 w-full">
+    <div className="max-w-6xl mx-auto p-4 flex flex-col gap-6">
+      <div className="flex flex-col lg:flex-row items-start gap-6">
         {/* Schachbrett */}
-        <div className="flex-grow flex items-center justify-center">
+        <div className="flex-1 flex items-center justify-center">
           {playerColor ? (
             <ChessBoard
               fen={game.fen}
@@ -134,22 +143,26 @@ export default function GamePage({
               canJumpedPieces={jumpedPieces}
             />
           ) : (
-            <div className="w-[400px] h-[400px] bg-gray-200 flex items-center justify-center rounded-md">
-              <p className="text-lg">Zuschauermodus</p>
+            <div className="w-full max-w-md aspect-square bg-gray-100 flex items-center justify-center rounded-md">
+              <p className="text-lg text-slate-600">Zuschauermodus</p>
             </div>
           )}
         </div>
 
         {/* Spielinformationen */}
-        <div className="w-full lg:w-80 bg-white p-4 rounded-xl shadow-lg">
-          <h2 className="text-2xl font-bold mb-3 text-gray-800 truncate">
+        <aside className="w-full lg:w-80 bg-white p-4 rounded-xl shadow-lg sticky top-24 self-start">
+          <h2 className="text-2xl font-bold mb-2 text-gray-800 truncate">
             {game.name}
           </h2>
-          <div className="space-y-2 text-sm text-gray-600">
-            <p>
-              <span className="font-semibold text-gray-700">Status:</span>{" "}
-              <span className="text-sm">{getStatusMessage()}</span>
-            </p>
+
+          <div className="flex items-center justify-between mb-3">
+            <div className="text-sm text-slate-600">{getStatusMessage()}</div>
+            <div className="text-xs text-slate-500">
+              ⏱ {game.timeControl || "—"}
+            </div>
+          </div>
+
+          <div className="space-y-2 text-sm text-gray-600 mb-3">
             <p>
               <span className="font-semibold text-gray-700">Weiß:</span>{" "}
               {game.whitePlayerName || "Wartet..."}
@@ -160,7 +173,7 @@ export default function GamePage({
             </p>
           </div>
 
-          <div className="flex gap-2 mt-4">
+          <div className="flex gap-2 mt-2">
             <Button
               size="sm"
               variant="outline"
@@ -169,7 +182,7 @@ export default function GamePage({
                 window.location.href = "/";
               }}
             >
-              Quit
+              Verlassen
             </Button>
 
             {game.status === "waiting" &&
@@ -177,7 +190,7 @@ export default function GamePage({
                 <Button
                   size="sm"
                   onClick={handleJoinGame}
-                  className="bg-blue-600 hover:bg-blue-700 text-white"
+                  className="bg-indigo-600 hover:bg-indigo-700 text-white"
                 >
                   Beitreten
                 </Button>
@@ -197,14 +210,21 @@ export default function GamePage({
               size="sm"
               variant="outline"
               className="mt-4 w-full"
-              onClick={() => {
-                window.location.href = "/";
-              }}
+              onClick={() => (window.location.href = "/")}
             >
               Neues Spiel
             </Button>
           )}
-        </div>
+
+          <div className="mt-4">
+            <h3 className="text-sm font-medium text-slate-700">Schnellinfo</h3>
+            <ul className="text-xs text-slate-600 mt-2 space-y-1">
+              <li>Fähigkeiten werden vor dem Spiel ausgewählt.</li>
+              <li>Cooldowns sind pro Spieler individuell.</li>
+              <li>Einige Fähigkeiten betreffen mehrere Felder.</li>
+            </ul>
+          </div>
+        </aside>
       </div>
 
       {/* Kompakte Fähigkeitsauswahl */}
@@ -213,10 +233,14 @@ export default function GamePage({
         isPlayersTurn &&
         selectedAbilities.length > 0 && (
           <div className="w-full max-w-4xl bg-white p-4 rounded-xl shadow-lg">
-            <h3 className="text-lg font-bold mb-3 text-gray-800">
-              Fähigkeiten
-            </h3>
-            <div className="flex flex-wrap gap-2 justify-center">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-lg font-bold text-gray-800">Fähigkeiten</h3>
+              <div className="text-sm text-slate-500">
+                Wähle eine Fähigkeit, dann ein Ziel
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-3 justify-center">
               {selectedAbilities.map((abilityId) => {
                 const ability = abilities[abilityId];
                 if (!ability) return null;
@@ -242,16 +266,18 @@ export default function GamePage({
                     }}
                     isSelected={isSelected}
                     iconType={ability.icon as IconType}
-                    iconColor={isOnCooldown ? "text-gray-500" : "text-blue-400"}
+                    iconColor={
+                      isOnCooldown ? "text-gray-400" : "text-indigo-500"
+                    }
                   />
                 );
               })}
             </div>
 
             {selectedAbility && (
-              <div className="mt-3 p-2 bg-blue-50 rounded-lg border border-blue-200">
-                <p className="text-blue-800 text-center text-sm">
-                  Wähle Ziel auf dem Brett für{" "}
+              <div className="mt-3 p-2 bg-indigo-50 rounded-lg border border-indigo-100">
+                <p className="text-indigo-800 text-center text-sm">
+                  Wähle ein Feld auf dem Brett für{" "}
                   <span className="font-semibold">
                     {abilities[selectedAbility]?.name}
                   </span>

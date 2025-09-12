@@ -3,8 +3,6 @@ import { v } from "convex/values";
 import { initialFEN, isLegalMove, applyMove } from "../lib/chessEngine";
 import { abilities } from "../lib/abilities/index";
 import { AbilityContext } from "../lib/abilities/types";
-import { jump } from "../lib/abilities/jump";
-import { Check } from "lucide-react";
 import { Chess } from "chess.js";
 
 // Hilfsfunktion, um einen Benutzer basierend auf der Clerk-ID zu holen oder zu erstellen
